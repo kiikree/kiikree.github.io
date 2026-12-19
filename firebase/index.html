@@ -24,6 +24,7 @@
 <body>
 
 <div class="container">
+    <p><a href="select-insert.html">Чтение и запись в БД</a></p>
     <!-- Блок авторизованного пользователя -->
     <div id="user-info" class="user-card hidden">
         <h2>Личный кабинет</h2>
@@ -79,8 +80,8 @@
 </div>
 
 <script type="module">
-     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-analytics.js";
+     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+
     import { 
         getAuth, 
         createUserWithEmailAndPassword, 
@@ -92,16 +93,13 @@
         GoogleAuthProvider, 
         GithubAuthProvider, 
         OAuthProvider 
-    } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyD5YErkqtwMgO2Pqi3j_-7TCHlWkecayDM",
-        authDomain: "nafe17.firebaseapp.com",
-        projectId: "nafe17",
-        storageBucket: "nafe17.firebasestorage.app",
-        messagingSenderId: "1047284797132",
-        appId: "1:1047284797132:web:5d5b1755420e542ee33c69"
-    };
+    import { firebaseConfig } from "./config.js";
+    if (firebaseConfig.apiKey === "YOUR_API_KEY") {
+        alert("Сначала настройте firebase/config.js");
+        throw new Error("Firebase не настроен");
+    }
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);

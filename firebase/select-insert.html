@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Firestore — чтение и запись</title><style>body{font:16px system-ui;max-width:560px;margin:40px auto;padding:16px}input,button{font:inherit;padding:10px;margin:6px 0}input{display:block;width:90%}button{cursor:pointer}</style></head><body>
+<a href="index.html">Авторизация</a> · <a href="../">Главная</a>
+<h1>Пользователи — Firestore</h1><p>Войдите через Firebase, чтобы добавлять и читать свои записи.</p>
+<form id="form"><label>Имя<input id="name" required maxlength="100"></label><label>Email<input id="email" type="email" required maxlength="254"></label><button id="add" disabled>Добавить (insert)</button></form>
+<button id="read" disabled>Обновить (select)</button><p id="status" role="status">Подключение...</p><ul id="users"></ul>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+import { getAuth,onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+import { getFirestore,collection,addDoc,getDocs,query,where,limit,serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+import { firebaseConfig } from './config.js';
+const $ = id => document.getElementById(id);
+const status = $('status');
+if (firebaseConfig.apiKey === 'YOUR_API_KEY') { status.textContent='Настройте firebase/config.js'; throw new Error('Firebase не настроен'); }
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const users=collection(db,'users');
+async function loadUsers(){
+  if(!auth.currentUser) return;
+  status.textContent='Загрузка...';
+  try {
+    const snapshot=await getDocs(query(users,where('ownerUid','==',auth.currentUser.uid),limit(100)));
+    $('users').replaceChildren();
+    snapshot.forEach(doc=>{const data=doc.data(), li=document.createElement('li');li.textContent=`${data.name} (${data.email})`; $('users').append(li);});
+    status.textContent=`Загружено записей: ${snapshot.size}`;
+  } catch(e){status.textContent='Ошибка чтения: '+e.message;}
+}
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault(); if(!auth.currentUser)return;
+  const name=$('name').value.trim(),email=$('email').value.trim(); if(!name||!email)return;
+  $('add').disabled=true;
+  try {await addDoc(users,{name,email,ownerUid:auth.currentUser.uid,createdAt:serverTimestamp()}); $('form').reset(); await loadUsers();}
+  catch(e){status.textContent='Ошибка записи: '+e.message;}
+  finally{$('add').disabled=!auth.currentUser;}
+});
+$('read').onclick=loadUsers;
+onAuthStateChanged(auth,user=>{ $('add').disabled=$('read').disabled=!user; $('users').replaceChildren(); if(user)loadUsers();else status.textContent='Сначала войдите через Firebase.'; });
+</script></body></html>
